@@ -79,9 +79,22 @@ async function loadLiveData() {
         const allArrivals =
         data?.data?.entry?.arrivalsAndDepartures || [];
 
+        const now = Date.now();
+
         const arrivals = allArrivals
-        .filter(a => a.routeShortName === "7")
-        .slice(0, 2);
+            .filter(a => a.routeShortName === "7")
+            .filter(a => {
+                const time =
+                    a.predictedArrivalTime ||
+                    a.scheduledArrivalTime;
+
+                return time > now;
+            })
+            .sort((a, b) =>
+                (a.predictedArrivalTime || a.scheduledArrivalTime) -
+                (b.predictedArrivalTime || b.scheduledArrivalTime)
+            )
+            .slice(0, 2);
 
         // Update arrival times.
         if (arrivals.length > 0) {
@@ -89,12 +102,12 @@ async function loadLiveData() {
             const nextMinutes = minutesAway(arrivals[0]);
 
             document.getElementById("nextBus").innerText =
-                `${nextMinutes} MIN • ${arrivals[0].tripHeadsign}`;
+                `${nextMinutes} MIN (${formatArrivalTime(arrivals[0])}) • ${arrivals[0].tripHeadsign}`;
 
             if (arrivals[1]) {
                 const nextSecondBusMinutes = minutesAway(arrivals[1]);
                 document.getElementById("secondBus").innerText =
-                `${nextSecondBusMinutes} MIN • ${arrivals[1].tripHeadsign}`;
+                `${nextSecondBusMinutes} MIN (${formatArrivalTime(arrivals[1])}) • ${arrivals[1].tripHeadsign}`;
             }
         }
         
@@ -142,6 +155,17 @@ async function loadLiveData() {
     }
 }
 
+function formatArrivalTime(arrival) {
+    const time =
+        arrival.predictedArrivalTime ||
+        arrival.scheduledArrivalTime;
+
+    return new Date(time).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
 function minutesAway(arrival) {
 
     const now = Date.now();
@@ -150,7 +174,8 @@ function minutesAway(arrival) {
         arrival.predictedArrivalTime ||
         arrival.scheduledArrivalTime;
 
-    return Math.round(
-        (predicted - now) / 60000
+    return Math.max(
+        0,
+        Math.ceil((predicted - now) / 60000)
     );
 }
