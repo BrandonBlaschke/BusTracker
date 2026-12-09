@@ -111,9 +111,11 @@ async function loadLiveData() {
             }
         }
         
-        const routeBuses =
-        data.data.entry.arrivalsAndDepartures
-            .filter(a => a.routeShortName === "7");
+        const routeBuses = data.data.entry.arrivalsAndDepartures
+        .filter(a => a.routeShortName === "7")
+        .filter(a =>
+            (a.predictedArrivalTime || a.scheduledArrivalTime) > now
+        );
 
         // Display buses on map
         routeBuses.forEach(bus => {
