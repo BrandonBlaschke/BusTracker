@@ -1,4 +1,5 @@
 const STOP_ID = "8231";
+const APP_VERSION = "1.0.1";
 
 const stopCoords = [-122.276947, 47.549225];
 
@@ -8,6 +9,8 @@ const map = new maplibregl.Map({
     center: stopCoords,
     zoom: 13
 });
+
+document.getElementById("version").innerText = `v${APP_VERSION}`;
 
 map.addControl(
     new maplibregl.NavigationControl()
