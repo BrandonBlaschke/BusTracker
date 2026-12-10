@@ -1,7 +1,8 @@
 const STOP_ID = "8231";
-const APP_VERSION = "1.0.2";
+const APP_VERSION = "1.0.3";
 
 const stopCoords = [-122.276947, 47.549225];
+let loadingLock = false;
 
 const map = new maplibregl.Map({
     container: "map",
@@ -55,6 +56,10 @@ map.on("load", async () => {
 let busMarkers = [];
 
 async function loadLiveData() {
+    // Stop for overdrawing from long loads.
+    if (loadingLock) return;
+
+    loadingLock = true;
 
     if (API_KEY === "PUT_YOUR_ONEBUSAWAY_KEY_HERE") {
         document.getElementById("nextBus")
@@ -118,7 +123,12 @@ async function loadLiveData() {
         .filter(a => a.routeShortName === "7")
         .filter(a =>
             (a.predictedArrivalTime || a.scheduledArrivalTime) > now
-        ).slice(0, 2);
+        )
+        .sort((a, b) =>
+            (a.predictedArrivalTime || a.scheduledArrivalTime) -
+            (b.predictedArrivalTime || b.scheduledArrivalTime)
+        )
+        .slice(0, 2);
 
         // Display buses on map
         routeBuses.forEach(bus => {
